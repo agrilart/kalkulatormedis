@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#2563EB">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="MedCalc Nursing - Smart Nursing Calculator & Clinical Learning Platform Mobile-First Edition.">
+    <title>MedCalc Nursing - Mobile-Optimized Clinical Calculator</title>
+
+    <!-- Inline PWA Manifest -->
+    <link rel="manifest" href='data:application/manifest+json,{"name":"MedCalc Nursing","short_name":"MedCalc","start_url":".","display":"standalone","background_color":"#0F172A","theme_color":"#2563EB","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/2966/2966327.png","sizes":"512x512","type":"image/png"}]}'>
+
+    <!-- Fonts & Lucide Icons CDN -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+
+    <style>
+        /* ==========================================================================
+           MedCalc Nursing - Mobile-First & Fully Responsive System
+           ========================================================================== */
+        :root {
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --secondary: #38BDF8;
+            --accent: #06B6D4;
+            --bg-light: #F8FAFC;
+            --surface-light: rgba(255, 255, 255, 0.88);
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --border-light: rgba(226, 232, 240, 0.9);
+            
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --glass-blur: blur(16px);
+            --shadow-soft: 0 8px 24px -4px rgba(37, 99, 235, 0.08);
+            --shadow-floating: 0 16px 32px -8px rgba(15, 23, 42, 0.15);
+            
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 28px;
+            --font-heading: 'Poppins', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-light: #0F172A;
+            --surface-light: rgba(30, 41, 59, 0.88);
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --border-light: rgba(51, 65, 85, 0.8);
+            --glass-bg: rgba(30, 41, 59, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --shadow-soft: 0 8px 24px -4px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.5;
+            overflow-x: hidden;
+            padding-bottom: env(safe-area-inset-bottom);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        input, select, textarea, button {
+            font-size: 16px !important;
+            font-family: var(--font-body);
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-soft);
+        }
+
+        /* Splash Screen */
+        .splash-screen {
+            position: fixed; inset: 0; background: #0F172A; color: #FFF; z-index: 9999;
+            display: flex; align-items: center; justify-content: center;
+            transition: opacity 0.5s ease;
+            padding: 20px;
+        }
+        .splash-content { text-align: center; width: 100%; max-width: 320px; }
+        .logo-box-animated {
+            width: 72px; height: 72px; background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 20px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px; box-shadow: 0 0 25px rgba(37, 99, 235, 0.5);
+        }
+        .splash-title { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 700; }
+        .splash-title span { color: var(--secondary); }
+        .splash-subtitle { font-size: 0.85rem; color: #94A3B8; margin: 8px 0 20px; }
+        .loading-bar-container { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; overflow: hidden; }
+        .loading-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.3s ease; }
+
+        /* Navigation Bar */
+        .navbar-sticky {
+            position: sticky; top: 0; z-index: 1000;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--border-light);
+        }
+        .nav-container {
+            max-width: 1280px; margin: 0 auto;
+            padding: 12px 16px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .nav-brand {
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none; color: var(--text-main);
+            font-family: var(--font-heading); font-weight: 700; font-size: 1.15rem;
+        }
+        .brand-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #FFF; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .brand-text span { color: var(--primary); }
+
+        .nav-menu { display: flex; gap: 20px; }
+        .nav-link {
+            text-decoration: none; color: var(--text-muted);
+            font-weight: 500; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 6px;
+            padding: 8px 12px; border-radius: var(--radius-sm);
+            transition: var(--transition-smooth);
+        }
+        .nav-link:hover, .nav-link.active { color: var(--primary); background: rgba(37, 99, 235, 0.08); }
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+        .btn-icon {
+            min-width: 42px; min-height: 42px; width: 42px; height: 42px;
+            border-radius: 50%; border: 1px solid var(--border-light);
+            background: var(--surface-light); color: var(--text-main);
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: var(--transition-smooth);
+        }
+        .btn-icon:active { transform: scale(0.92); }
+
+        .mobile-only { display: none; }
+
+        .btn-primary-lg, .btn-primary-sm, .btn-secondary-lg, .btn-outline-danger {
+            min-height: 44px;
+            font-weight: 600; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            text-decoration: none; transition: var(--transition-smooth);
+            border: none; outline: none;
+        }
+        .btn-primary-lg {
+            background: linear-gradient(135deg, var(--primary), #1D4ED8);
+            color: #FFF; padding: 12px 24px; font-size: 0.95rem;
+            border-radius: var(--radius-md);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+        .btn-primary-lg:active { transform: scale(0.97); }
+        .btn-primary-sm {
+            background: linear-gradient(135deg, var(--primary), #1D4ED8);
+            color: #FFF; padding: 10px 18px; font-size: 0.875rem;
+            border-radius: var(--radius-sm);
+        }
+        .btn-secondary-lg {
+            background: var(--surface-light); color: var(--text-main);
+            border: 1px solid var(--border-light); padding: 12px 24px;
+            font-size: 0.95rem; border-radius: var(--radius-md);
+        }
+        .btn-outline-danger {
+            background: transparent; border: 1px solid var(--danger);
+            color: var(--danger); padding: 8px 16px; border-radius: var(--radius-sm);
+        }
+
+        /* Hero Section */
+        .hero-section { position: relative; padding: 40px 16px 30px; overflow: hidden; }
+        .blob { position: absolute; width: 280px; height: 280px; border-radius: 50%; filter: blur(70px); opacity: 0.2; z-index: 0; }
+        .blob-1 { background: var(--primary); top: -40px; left: -40px; }
+        .blob-2 { background: var(--accent); bottom: -40px; right: -40px; }
+        .hero-container {
+            max-width: 1280px; margin: 0 auto;
+            display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px;
+            align-items: center; position: relative; z-index: 1;
+        }
+        .badge-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 14px; background: rgba(37, 99, 235, 0.1);
+            color: var(--primary); border-radius: 50px; font-size: 0.8rem; font-weight: 600; margin-bottom: 16px;
+        }
+        .hero-headline { font-family: var(--font-heading); font-size: 2.2rem; line-height: 1.25; font-weight: 800; margin-bottom: 12px; }
+        .gradient-text { background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-subheadline { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 24px; }
+        .hero-cta-group { display: flex; gap: 12px; margin-bottom: 32px; }
+        .hero-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .stat-card { background: var(--surface-light); border: 1px solid var(--border-light); padding: 12px 8px; border-radius: var(--radius-sm); text-align: center; }
+        .stat-number { font-family: var(--font-heading); font-size: 1.3rem; font-weight: 700; color: var(--primary); display: block; }
+        .stat-label { font-size: 0.7rem; color: var(--text-muted); display: block; margin-top: 2px; }
+        .hero-glass-card { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); padding: 20px; border-radius: var(--radius-lg); box-shadow: var(--shadow-floating); }
+        .preview-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.85rem; }
+        .preview-divider { height: 1px; background: var(--border-light); margin: 12px 0; }
+        .badge-status.success { background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+
+        /* Quick Search Bar */
+        .search-section { max-width: 800px; margin: 0 auto 40px; padding: 0 16px; position: relative; z-index: 10; }
+        .search-box-container { display: flex; align-items: center; padding: 8px 16px; gap: 10px; border-radius: var(--radius-lg); min-height: 50px; }
+        .search-box-container input { width: 100%; border: none; background: transparent; font-size: 0.95rem !important; color: var(--text-main); outline: none; }
+        .search-results-container {
+            position: absolute; top: 100%; left: 16px; right: 16px; margin-top: 6px;
+            background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border-light); border-radius: var(--radius-md); box-shadow: var(--shadow-floating);
+            max-height: 280px; overflow-y: auto; padding: 8px; z-index: 100;
+        }
+        .search-result-item { padding: 12px 14px; border-radius: var(--radius-sm); cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+        .search-result-item:active { background: rgba(37, 99, 235, 0.12); }
+
+        /* Feature Dashboard Bento Grid */
+        .dashboard-section { max-width: 1280px; margin: 0 auto 60px; padding: 0 16px; }
+        .section-header { margin-bottom: 24px; text-align: center; }
+        .section-title { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 700; }
+        .section-subtitle { color: var(--text-muted); font-size: 0.88rem; margin-top: 4px; }
+        
+        .bento-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .bento-card {
+            background: var(--surface-light); border: 1px solid var(--border-light);
+            border-radius: var(--radius-md); padding: 20px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            transition: var(--transition-smooth);
+        }
+        .bento-card:active { transform: scale(0.98); }
+        .card-lg { grid-column: span 2; grid-row: span 2; }
+        .card-md { grid-column: span 2; }
+        .card-sm { grid-column: span 1; }
+        .card-icon-box {
+            width: 42px; height: 42px; border-radius: 12px;
+            background: rgba(37, 99, 235, 0.1); color: var(--primary);
+            display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
+        }
+        .bento-card h3 { font-family: var(--font-heading); font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; }
+        .bento-card p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px; }
+        .card-tags { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+        .tag { font-size: 0.7rem; padding: 3px 8px; background: rgba(0, 0, 0, 0.05); border-radius: 16px; color: var(--text-muted); }
+        .btn-open-calc { background: transparent; border: none; color: var(--primary); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; padding: 4px 0; }
+
+        /* Bottom Sheet Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 2000; display: flex; align-items: center; justify-content: center;
+            padding: 16px;
+        }
+        .modal-container {
+            width: 100%; max-width: 650px; max-height: 88vh;
+            overflow-y: auto; position: relative; padding: 24px;
+            border-radius: var(--radius-lg); background: var(--surface-light);
+            border: 1px solid var(--border-light);
+        }
+        .modal-close-btn {
+            position: absolute; top: 16px; right: 16px; border: none;
+            background: rgba(0, 0, 0, 0.06); width: 36px; height: 36px;
+            border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .calc-form-group { margin-bottom: 14px; text-align: left; }
+        .calc-label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.85rem; }
+        .calc-input {
+            width: 100%; padding: 10px 14px; border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm); background: var(--bg-light); color: var(--text-main);
+            outline: none; min-height: 44px;
+        }
+        .calc-input:focus { border-color: var(--primary); }
+        .result-card { background: var(--surface-light); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 16px; margin-top: 20px; text-align: left; }
+        .result-card.success { border-left: 5px solid var(--success); }
+        .result-card.warning { border-left: 5px solid var(--warning); }
+        .result-card.danger { border-left: 5px solid var(--danger); }
+        .result-value-big { font-family: var(--font-heading); font-size: 1.8rem; font-weight: 700; color: var(--primary); margin: 6px 0; }
+
+        /* Article Modal */
+        .article-modal-wrapper { max-width: 100%; text-align: left; }
+        .article-section { margin-bottom: 20px; }
+        .article-section h4 { font-family: var(--font-heading); font-size: 1.05rem; color: var(--primary); margin-bottom: 6px; border-bottom: 2px solid rgba(37, 99, 235, 0.1); padding-bottom: 4px; }
+        .formula-box-highlight { background: rgba(37, 99, 235, 0.08); border-left: 4px solid var(--primary); padding: 12px; border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 600; margin: 10px 0; text-align: center; }
+        .article-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.8rem; display: block; overflow-x: auto; }
+        .article-table th, .article-table td { padding: 8px 10px; border: 1px solid var(--border-light); text-align: left; }
+        .article-table th { background: rgba(37, 99, 235, 0.1); color: var(--primary); font-family: var(--font-heading); }
+
+        /* Learning & Tips Section */
+        .learning-grid, .tips-carousel-wrapper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+        .learning-card, .tip-card { padding: 20px; text-align: left; }
+        .learning-badge { display: inline-block; padding: 3px 10px; background: rgba(37, 99, 235, 0.1); color: var(--primary); font-size: 0.7rem; font-weight: 600; border-radius: 16px; margin-bottom: 8px; }
+
+        /* History & FAQ */
+        .history-section, .faq-section { max-width: 900px; margin: 0 auto 60px; padding: 0 16px; }
+        .history-container, .faq-accordion { padding: 16px; }
+        .faq-item { border-bottom: 1px solid var(--border-light); }
+        .faq-question { width: 100%; padding: 16px 4px; background: transparent; border: none; color: var(--text-main); font-family: var(--font-heading); font-weight: 600; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; text-align: left; }
+        .faq-answer { padding: 0 4px 16px; color: var(--text-muted); display: none; font-size: 0.88rem; }
+        .faq-item.active .faq-answer { display: block; }
+
+        /* Toast Container */
+        .toast-container { position: fixed; bottom: 16px; left: 16px; right: 16px; z-index: 3000; pointer-events: none; }
+        .toast { pointer-events: auto; padding: 12px 16px; margin-top: 8px; border-left: 4px solid var(--primary); font-size: 0.88rem; box-shadow: var(--shadow-floating); }
+
+        /* Footer */
+        .site-footer { background: #0F172A; color: #94A3B8; padding: 40px 16px 20px; }
+        .footer-container { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1fr 2fr; gap: 24px; margin-bottom: 30px; }
+        .footer-bottom { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 16px; text-align: center; font-size: 0.8rem; }
+
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+
+        @media (max-width: 900px) {
+            .bento-grid { grid-template-columns: repeat(2, 1fr); }
+            .card-lg, .card-md { grid-column: span 2; }
+            .hero-container { grid-template-columns: 1fr; text-align: center; }
+            .hero-cta-group { justify-content: center; }
+            .learning-grid, .tips-carousel-wrapper { grid-template-columns: 1fr; }
+            .footer-container { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-only { display: flex !important; }
+            
+            .nav-menu {
+                position: fixed; top: 61px; left: 0; right: 0;
+                background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+                flex-direction: column; padding: 16px; gap: 8px;
+                border-bottom: 1px solid var(--border-light);
+                box-shadow: var(--shadow-floating);
+                transform: translateY(-150%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                z-index: 999;
+            }
+            .nav-menu.active { transform: translateY(0); }
+            
+            .hero-headline { font-size: 1.8rem; }
+            .hero-cta-group { flex-direction: column; width: 100%; }
+            .btn-primary-lg, .btn-secondary-lg { width: 100%; }
+            
+            .bento-grid { grid-template-columns: 1fr; }
+            .card-lg, .card-md, .card-sm { grid-column: span 1; grid-row: span 1; }
+            .hero-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            
+            .modal-overlay { align-items: flex-end; padding: 0; }
+            .modal-container {
+                max-width: 100%; border-radius: 24px 24px 0 0;
+                max-height: 90vh; padding: 20px 16px;
+                animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-content">
+            <div class="logo-box-animated">
+                <i data-lucide="activity"></i>
+            </div>
+            <h1 class="splash-title">MedCalc <span>Nursing</span></h1>
+            <p class="splash-subtitle">Preparing Mobile Clinical Engine...</p>
+            <div class="loading-bar-container">
+                <div class="loading-bar-fill" id="splash-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Navigation -->
+    <header class="navbar-sticky">
+        <div class="nav-container">
+            <a href="#" class="nav-brand">
+                <div class="brand-icon"><i data-lucide="heart-pulse"></i></div>
+                <span class="brand-text">MedCalc <span>Nursing</span></span>
+            </a>
+
+            <nav class="nav-menu" id="nav-menu">
+                <a href="#hero" class="nav-link active"><i data-lucide="home"></i> Beranda</a>
+                <a href="#dashboard" class="nav-link"><i data-lucide="calculator"></i> Kalkulator</a>
+                <a href="#learning" class="nav-link"><i data-lucide="book-open"></i> Edukasi</a>
+                <a href="#tips" class="nav-link"><i data-lucide="sparkles"></i> Tips Klinis</a>
+                <a href="#history" class="nav-link"><i data-lucide="history"></i> Riwayat</a>
+                <a href="#faq" class="nav-link"><i data-lucide="help-circle"></i> FAQ</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button id="theme-toggle" class="btn-icon" aria-label="Ubah Tema">
+                    <i data-lucide="moon"></i>
+                </button>
+                <button id="mobile-menu-btn" class="btn-icon mobile-only" aria-label="Toggle Navigation">
+                    <i data-lucide="menu"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+
+        <!-- Hero Section -->
+        <section id="hero" class="hero-section">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+            <div class="hero-container">
+                <div class="hero-text-col">
+                    <div class="badge-pill">
+                        <i data-lucide="shield-check"></i> Mobile & EBP Optimized
+                    </div>
+                    <h1 class="hero-headline">
+                        Smart Nursing <span class="gradient-text">Calculator</span> & Clinical Platform
+                    </h1>
+                    <p class="hero-subheadline">
+                        Kalkulator klinis dan media pembelajaran keperawatan cepat, akurat, dan dapat diakses offline di smartphone Anda.
+                    </p>
+                    <div class="hero-cta-group">
+                        <a href="#dashboard" class="btn-primary-lg">
+                            <i data-lucide="calculator"></i> Mulai Menghitung
+                        </a>
+                        <a href="#learning" class="btn-secondary-lg">
+                            <i data-lucide="book-open"></i> Materi Edukasi
+                        </a>
+                    </div>
+                    <div class="hero-stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-number">12+</span>
+                            <span class="stat-label">Kalkulator</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">100+</span>
+                            <span class="stat-label">Rumus EBP</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">100%</span>
+                            <span class="stat-label">Offline Ready</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">Gratis</span>
+                            <span class="stat-label">Akses Full</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual-col">
+                    <div class="hero-glass-card">
+                        <div class="card-header-mini">
+                            <i data-lucide="activity"></i> Live Clinical Preview
+                        </div>
+                        <div class="mini-calc-preview">
+                            <div class="preview-row">
+                                <span>Pasien BB 60 kg:</span> <strong>Parkland Formula</strong>
+                            </div>
+                            <div class="preview-row">
+                                <span>Luas Luka Bakar:</span> <strong>36% TBSA</strong>
+                            </div>
+                            <div class="preview-divider"></div>
+                            <div class="preview-result">
+                                <span>Total RL (24 Jam):</span>
+                                <strong class="gradient-text">8.640 mL</strong>
+                            </div>
+                            <div class="badge-status success"><i data-lucide="check-circle-2"></i> Laju 8 Jam I: 720 mL/jam</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Bar -->
+        <section class="search-section">
+            <div class="search-box-container glass-card">
+                <i data-lucide="search"></i>
+                <input type="text" id="global-search-input" placeholder="Cari (misal: 'dosis', 'infus', 'balance', 'parkland')..." autocomplete="off">
+            </div>
+            <div id="search-results-dropdown" class="search-results-container hidden"></div>
+        </section>
+
+        <!-- Feature Dashboard -->
+        <section id="dashboard" class="dashboard-section">
+            <div class="section-header text-center">
+                <h2 class="section-title">Kalkulator Klinis Keperawatan</h2>
+                <p class="section-subtitle">Pilih modul kalkulasi sesuai kebutuhan tindakan keperawatan Anda.</p>
+            </div>
+
+            <div class="bento-grid">
+                <!-- 1. Dosis Obat -->
+                <div class="bento-card card-lg" data-calc="dosis">
+                    <div class="card-icon-box"><i data-lucide="pill"></i></div>
+                    <h3>Dosis Obat (Oral & Injeksi)</h3>
+                    <p>Hitung volume/tablet berdasarkan dosis order dokter dan sediaan yang tersedia.</p>
+                    <div class="card-tags"><span class="tag">Farmakologi</span><span class="tag">Injeksi/Oral</span></div>
+                    <button class="btn-open-calc">Hitung Sekarang <i data-lucide="arrow-right"></i></button>
+                </div>
+
+                <!-- 2. Kecepatan Infus -->
+                <div class="bento-card card-md" data-calc="infus">
+                    <div class="card-icon-box"><i data-lucide="droplet"></i></div>
+                    <h3>Kecepatan Tetesan Infus</h3>
+                    <p>Kalkulasi TPM makro/mikro atau mL/jam untuk Infusion Pump.</p>
+                    <div class="card-tags"><span class="tag">TPM Makro/Mikro</span><span class="tag">mL/jam</span></div>
+                    <button class="btn-open-calc">Hitung Sekarang <i data-lucide="arrow-right"></i></button>
+                </div>
+
+                <!-- 3. Reconstitusi -->
+                <div class="bento-card card-md" data-calc="reconstitusi">
+                    <div class="card-icon-box"><i data-lucide="flask-conical"></i></div>
+                    <h3>Pengenceran Obat (Reconstitusi)</h3>
+                    <p>Hitung konsentrasi akhir dan jumlah pelarut vial antibiotik.</p>
+                    <div class="card-tags"><span class="tag">C1 V1 = C2 V2</span><span class="tag">Vial Bubuk</span></div>
+                    <button class="btn-open-calc">Hitung Sekarang <i data-lucide="arrow-right"></i></button>
+                </div>
+
+                <!-- 4. Balance Cairan (UPDATED) -->
+                <div class="bento-card card-lg" data-calc="balance">
+                    <div class="card-icon-box"><i data-lucide="scale"></i></div>
+                    <h3>Balance Cairan Otomatis</h3>
+                    <p>Masukkan rincian angka cairan (Infus, Minum, Obat Oral, Injeksi, Urine, Drain, Feses) untuk periode jam berapa pun. IWL bersifat opsional.</p>
+                    <div class="card-tags"><span class="tag">Auto Summary</span><span class="tag">Periode Fleksibel</span></div>
+                    <button class="btn-open-calc">Hitung Sekarang <i data-lucide="arrow-right"></i></button>
+                </div>
+
+                <!-- 5. Kebutuhan Cairan -->
+                <div class="bento-card card-sm" data-calc="fluid-req">
+                    <div class="card-icon-box"><i data-lucide="glass-water"></i></div>
+                    <h3>Kebutuhan Cairan Harian</h3>
+                    <p>Rumatan Dewasa & Pediatrik Holliday-Segar.</p>
+                    <button class="btn-open-calc">Hitung <i data-lucide="arrow-right"></i></button>
+                </div>
+
+                <!-- 6. BMI -->
+                <div class="bento-card card-sm" data-calc="bmi">
+                    <div class="card-icon-box"><i data-lucide="user-check"></i></div>
+                    <h3>BMI & Status Gizi</h3>
+                    <p>Hitung Indeks Massa Tubuh & Gizi WHO Asia-Pasifik.</p>
+                    <button class="btn-open-calc">Hitung <i data-lucide="arrow-right"></i></button>
+                </div>
+
+                <!-- 7. GCS -->
+                <div class="bento-card card-md" data-calc="gcs">
+                    <div class="card-icon-box"><i data-lucide="brain"></i></div>
+                    <h3>Glasgow Coma Scale (GCS)</h3>
+                    <p>Penilaian tingkat kesadaran kuantitatif (E, V, M).</p>
+                    <div class="card-tags"><span class="tag">Neurologi</span><span class="tag">Compos Mentis - Koma</span></div>
+                    <button class="btn-open-calc">Hitung Sekarang <i data-lucide="arrow-right"></i></button>
+                </div>
+
+                <!-- 8. MAP -->
+                <div class="bento-card card-sm" data-calc="map">
+                    <div class="card-icon-box"><i data-lucide="heart"></i></div>
+                    <h3>MAP (Mean Arterial Pressure)</h3>
+                    <p>Tekanan perfusi organ berdasarkan TD Sistolik & Diastolik.</p>
+                    <button class="btn-open-calc">Hitung <i data-lucide="arrow-right"></i></button>
+                </div>
+
+                <!-- 9. Dosis Anak -->
+                <div class="bento-card card-sm" data-calc="pediatric">
+                    <div class="card-icon-box"><i data-lucide="baby"></i></div>
+                    <h3>Dosis Obat Pediatrik</h3>
+                    <p>Konversi dosis anak Rumus Clark.</p>
+                    <button class="btn-open-calc">Hitung <i data-lucide="arrow-right"></i></button>
+                </div>
+
+                <!-- 10. Konversi Satuan -->
+                <div class="bento-card card-sm" data-calc="converter">
+                    <div class="card-icon-box"><i data-lucide="arrow-left-right"></i></div>
+                    <h3>Konversi Satuan Medis</h3>
+                    <p>Konversi mcg ↔ mg ↔ Gram ↔ kg, mL ↔ cc ↔ L.</p>
+                    <button class="btn-open-calc">Hitung <i data-lucide="arrow-right"></i></button>
+                </div>
+
+                <!-- 11. Parkland Formula -->
+                <div class="bento-card card-md" data-calc="parkland">
+                    <div class="card-icon-box"><i data-lucide="flame"></i></div>
+                    <h3>Resusitasi Cairan Parkland</h3>
+                    <p>Hitung kebutuhan Ringer Laktat (RL) 24 jam pasien luka bakar.</p>
+                    <div class="card-tags"><span class="tag">Trauma Burn</span><span class="tag">4 mL × BB × % TBSA</span></div>
+                    <button class="btn-open-calc">Hitung Sekarang <i data-lucide="arrow-right"></i></button>
+                </div>
+
+                <!-- 12. APGAR Score -->
+                <div class="bento-card card-md" data-calc="apgar">
+                    <div class="card-icon-box"><i data-lucide="baby"></i></div>
+                    <h3>APGAR Score Neonatus</h3>
+                    <p>Evaluasi kondisi fisik bayi baru lahir menit ke-1 dan ke-5.</p>
+                    <div class="card-tags"><span class="tag">Maternitas</span><span class="tag">Skor 0-10</span></div>
+                    <button class="btn-open-calc">Hitung Sekarang <i data-lucide="arrow-right"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal Sheet -->
+        <div id="calculator-modal-overlay" class="modal-overlay hidden">
+            <div class="modal-container glass-card">
+                <button class="modal-close-btn" id="close-modal-btn"><i data-lucide="x"></i></button>
+                <div id="modal-dynamic-content"></div>
+            </div>
+        </div>
+
+        <!-- Learning Center Section -->
+        <section id="learning" class="learning-section">
+            <div class="section-header text-center">
+                <h2 class="section-title">Clinical Learning Center</h2>
+                <p class="section-subtitle">Materi teori dan panduan tindakan keperawatan berbasis Evidence-Based Practice.</p>
+            </div>
+
+            <div class="learning-grid">
+                <article class="learning-card glass-card">
+                    <div class="learning-badge">Trauma & Luka Bakar</div>
+                    <h3>Resusitasi Cairan Rumus Parkland</h3>
+                    <p>Panduan komprehensif Ringer Laktat (RL), aturan Wallace Rule of Nines, dan target urine output.</p>
+                    <div style="margin-top:12px;">
+                        <a href="javascript:void(0)" class="btn-primary-sm" onclick="MedCalc.showArticle('parkland-detail')">Baca Selengkapnya →</a>
+                    </div>
+                </article>
+
+                <article class="learning-card glass-card">
+                    <div class="learning-badge">Maternitas & Neonatus</div>
+                    <h3>APGAR Score & Resusitasi Neonatal</h3>
+                    <p>5 parameter APGAR, interpretasi tingkat asfiksia, dan alur tindakan resusitasi bayi baru lahir.</p>
+                    <div style="margin-top:12px;">
+                        <a href="javascript:void(0)" class="btn-primary-sm" onclick="MedCalc.showArticle('apgar-detail')">Baca Selengkapnya →</a>
+                    </div>
+                </article>
+
+                <article class="learning-card glass-card">
+                    <div class="learning-badge">Farmakologi</div>
+                    <h3>Prinsip 7 Benar Pemberian Obat</h3>
+                    <p>Standar keselamatan pasien medikasi keperawatan: Benar Pasien, Obat, Dosis, Rute, Waktu, Dokumentasi, Informasi.</p>
+                    <div style="margin-top:12px;">
+                        <a href="javascript:void(0)" class="btn-primary-sm" onclick="MedCalc.showArticle('benar-obat')">Baca Selengkapnya →</a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Clinical Tips -->
+        <section id="tips" class="tips-section" style="margin-top: 40px;">
+            <div class="section-header text-center">
+                <h2 class="section-title">Clinical Pearls & Tips Cepat</h2>
+            </div>
+
+            <div class="tips-carousel-wrapper">
+                <div class="tip-card glass-card">
+                    <div class="card-icon-box"><i data-lucide="zap"></i></div>
+                    <h4>Trik Tetesan Infus Makro (Factor 20)</h4>
+                    <p>TPM cepat infus 500 mL habis dalam 8 jam: <strong>Jumlah Kolf × 7 = 21 TPM</strong>.</p>
+                </div>
+
+                <div class="tip-card glass-card">
+                    <div class="card-icon-box"><i data-lucide="alert-triangle"></i></div>
+                    <h4>High Alert Medications</h4>
+                    <p>Gunakan metode <i>Double Check</i> saat menyiapkan Insulin, Heparin, dan KCl pekat.</p>
+                </div>
+
+                <div class="tip-card glass-card">
+                    <div class="card-icon-box"><i data-lucide="heart-pulse"></i></div>
+                    <h4>Nilai Kritis MAP</h4>
+                    <p>MAP minimal ideal untuk jaminan perfusi organ vital adalah <strong>≥ 65 mmHg</strong>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- History -->
+        <section id="history" class="history-section" style="margin-top: 40px;">
+            <div class="section-header text-center">
+                <h2 class="section-title">Riwayat Perhitungan</h2>
+            </div>
+
+            <div class="history-container glass-card">
+                <div style="margin-bottom:12px; text-align:right;">
+                    <button id="clear-history-btn" class="btn-outline-danger"><i data-lucide="trash-2"></i> Hapus Riwayat</button>
+                </div>
+                <div id="history-list">
+                    <p style="text-align:center; color:var(--text-muted); font-size:0.88rem;">Belum ada riwayat tersimpan.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq" class="faq-section">
+            <div class="section-header text-center">
+                <h2 class="section-title">Pertanyaan Sering Diajukan (FAQ)</h2>
+            </div>
+
+            <div class="faq-accordion glass-card">
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>Apakah aplikasi ini bisa dipakai offline di HP?</span>
+                        <i data-lucide="chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Ya! File tunggal ini berjalan penuh di browser mobile Anda tanpa bergantung pada server internet.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>Apakah hasil kalkulasi dapat dipercaya?</span>
+                        <i data-lucide="chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Kalkulator ini menggunakan standar EBP (Evidence-Based Practice) resmi keperawatan Kemenkes & internasional.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <div class="brand-icon"><i data-lucide="heart-pulse"></i></div>
+                <span class="brand-text">MedCalc <span>Nursing</span></span>
+                <p style="font-size:0.85rem; margin-top:6px;">Smart Nursing Calculator & Clinical Learning Platform.</p>
+            </div>
+
+            <div class="footer-disclaimer">
+                <p style="font-size:0.78rem; line-height:1.5;">
+                    <strong>Disclaimer Medis:</strong> Media pembelajaran dan alat bantu edukatif. Seluruh hasil perhitungan harus diverifikasi sesuai SOP rumah sakit dan dikonfirmasi kepada DPJP/tenaga kesehatan berwenang sebelum diterapkan pada pasien.
+                </p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 MedCalc Nursing. Mobile-Optimized Unified Version.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        const MedCalc = (function () {
+            const state = {
+                theme: localStorage.getItem('medcalc_theme') || 'light',
+                history: JSON.parse(localStorage.getItem('medcalc_history') || '[]')
+            };
+
+            const calculatorRegistry = {
+                'dosis': { title: 'Perhitungan Dosis Obat', formula: 'Dosis Diberikan = (Order / Sediaan) × Volume', render: renderDosisForm, calculate: calculateDosis },
+                'infus': { title: 'Kecepatan Tetesan Infus', formula: 'TPM = (Volume × Faktor Tetes) / (Jam × 60)', render: renderInfusForm, calculate: calculateInfus },
+                'reconstitusi': { title: 'Pengenceran Obat (Reconstitusi)', formula: 'V2 = (C1 × V1) / C2', render: renderReconstitusiForm, calculate: calculateReconstitusi },
+                'balance': { title: 'Balance Cairan Otomatis', formula: 'Balance = (Infus+Minum+Injeksi) - (Urine+Drain+Feses [+ IWL opsional])', render: renderBalanceForm, calculate: calculateBalance },
+                'fluid-req': { title: 'Kebutuhan Cairan Harian', formula: 'Rumatan Dewasa: 30-35 mL/kg/hari', render: renderFluidReqForm, calculate: calculateFluidReq },
+                'bmi': { title: 'BMI & Status Gizi', formula: 'BMI = BB (kg) / (TB (m))²', render: renderBMIForm, calculate: calculateBMI },
+                'gcs': { title: 'Glasgow Coma Scale (GCS)', formula: 'Total GCS = E (1-4) + V (1-5) + M (1-6)', render: renderGCSForm, calculate: calculateGCS },
+                'map': { title: 'Mean Arterial Pressure (MAP)', formula: 'MAP = (Sistolik + 2 × Diastolik) / 3', render: renderMAPForm, calculate: calculateMAP },
+                'pediatric': { title: 'Dosis Obat Anak', formula: 'Rumus Clark = (BB / 70) × Dosis Dewasa', render: renderPediatricForm, calculate: calculatePediatric },
+                'converter': { title: 'Konversi Satuan Medis', formula: '1 Gram = 1.000 mg = 1.000.000 mcg', render: renderConverterForm, calculate: calculateConverter },
+                'parkland': { title: 'Resusitasi Cairan Parkland', formula: 'Total RL 24 Jam = 4 mL × BB (kg) × % TBSA', render: renderParklandForm, calculate: calculateParkland },
+                'apgar': { title: 'APGAR Score Neonatus', formula: 'Total Skor = A + P + G + A + R (0-10)', render: renderAPGARForm, calculate: calculateAPGAR }
+            };
+
+            const articlesRegistry = {
+                'parkland-detail': {
+                    title: 'Resusitasi Cairan Pasien Luka Bakar (Rumus Parkland)',
+                    badge: 'Trauma & Burn Care',
+                    content: `
+                        <div class="article-body">
+                            <section class="article-section">
+                                <h4>1. Konsep Dasar</h4>
+                                <p>Luka bakar luas memicu <em>capillary leak syndrome</em> dan perpindahan cairan intravaskular ke ruang interstitial, berisiko tinggi memicu <strong>Burn Shock</strong>.</p>
+                            </section>
+                            <section class="article-section">
+                                <h4>2. Rumus Parkland</h4>
+                                <div class="formula-box-highlight">Total Cairan 24 Jam (RL) = 4 mL × BB (kg) × % TBSA</div>
+                                <ul>
+                                    <li><strong>8 Jam Pertama:</strong> Berikan 50% cairan (dihitung sejak waktu kejadian luka bakar).</li>
+                                    <li><strong>16 Jam Berikutnya:</strong> Berikan 50% sisanya.</li>
+                                </ul>
+                            </section>
+                        </div>
+                    `
+                },
+                'apgar-detail': {
+                    title: 'Evaluasi APGAR Score & Resusitasi Neonatal',
+                    badge: 'Maternitas & Pediatric',
+                    content: `
+                        <div class="article-body">
+                            <section class="article-section">
+                                <h4>1. Waktu Penilaian Wajib</h4>
+                                <p>Evaluasi APGAR dilakukan pada <strong>menit ke-1</strong> dan <strong>menit ke-5</strong> pasca persalinan.</p>
+                            </section>
+                            <section class="article-section">
+                                <h4>2. Interpretasi Skor</h4>
+                                <ul>
+                                    <li><strong>7 - 10:</strong> Normal / Asfiksia Ringan.</li>
+                                    <li><strong>4 - 6:</strong> Asfiksia Sedang (Persiapkan O2 & VTP).</li>
+                                    <li><strong>0 - 3:</strong> Asfiksia Berat (Resusitasi Urgent).</li>
+                                </ul>
+                            </section>
+                        </div>
+                    `
+                },
+                'benar-obat': {
+                    title: 'Prinsip 7 Benar Pemberian Obat',
+                    badge: 'Farmakologi',
+                    content: `
+                        <div class="article-body">
+                            <section class="article-section">
+                                <h4>Standar Medikasional Patient Safety</h4>
+                                <p>1. Benar Pasien<br>2. Benar Obat<br>3. Benar Dosis<br>4. Benar Rute<br>5. Benar Waktu<br>6. Benar Dokumentasi<br>7. Benar Informasi</p>
+                            </section>
+                        </div>
+                    `
+                }
+            };
+
+            let DOM = {};
+
+            function init() {
+                cacheDOM();
+                initTheme();
+                initSplashScreen();
+                bindEvents();
+                initLucideIcons();
+                renderHistoryList();
+            }
+
+            function cacheDOM() {
+                DOM.splash = document.getElementById('splash-screen');
+                DOM.splashProgress = document.getElementById('splash-progress');
+                DOM.themeToggle = document.getElementById('theme-toggle');
+                DOM.mobileMenuBtn = document.getElementById('mobile-menu-btn');
+                DOM.navMenu = document.getElementById('nav-menu');
+                DOM.modalOverlay = document.getElementById('calculator-modal-overlay');
+                DOM.modalContent = document.getElementById('modal-dynamic-content');
+                DOM.closeModalBtn = document.getElementById('close-modal-btn');
+                DOM.searchInput = document.getElementById('global-search-input');
+                DOM.searchResults = document.getElementById('search-results-dropdown');
+                DOM.historyList = document.getElementById('history-list');
+                DOM.toastContainer = document.getElementById('toast-container');
+            }
+
+            function initLucideIcons() { if (window.lucide) lucide.createIcons(); }
+
+            function initSplashScreen() {
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 25;
+                    if (DOM.splashProgress) DOM.splashProgress.style.width = progress + '%';
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            if (DOM.splash) {
+                                DOM.splash.style.opacity = '0';
+                                setTimeout(() => DOM.splash.classList.add('hidden'), 500);
+                            }
+                        }, 200);
+                    }
+                }, 100);
+            }
+
+            function initTheme() { document.documentElement.setAttribute('data-theme', state.theme); }
+
+            function toggleTheme() {
+                state.theme = state.theme === 'light' ? 'dark' : 'light';
+                localStorage.setItem('medcalc_theme', state.theme);
+                initTheme();
+                showToast(`Mode ${state.theme} aktif`);
+            }
+
+            function bindEvents() {
+                if (DOM.themeToggle) DOM.themeToggle.addEventListener('click', toggleTheme);
+                if (DOM.closeModalBtn) DOM.closeModalBtn.addEventListener('click', closeModal);
+
+                if (DOM.mobileMenuBtn) {
+                    DOM.mobileMenuBtn.addEventListener('click', () => {
+                        DOM.navMenu.classList.toggle('active');
+                    });
+                }
+
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', () => {
+                        DOM.navMenu.classList.remove('active');
+                    });
+                });
+
+                document.querySelectorAll('.bento-card').forEach(card => {
+                    const btn = card.querySelector('.btn-open-calc');
+                    if (btn) {
+                        btn.addEventListener('click', () => {
+                            const key = card.getAttribute('data-calc');
+                            if (key) openCalculatorModal(key);
+                        });
+                    }
+                });
+
+                if (DOM.searchInput) DOM.searchInput.addEventListener('input', handleLiveSearch);
+
+                document.querySelectorAll('.faq-question').forEach(btn => {
+                    btn.addEventListener('click', () => btn.parentElement.classList.toggle('active'));
+                });
+
+                const clearBtn = document.getElementById('clear-history-btn');
+                if (clearBtn) {
+                    clearBtn.addEventListener('click', () => {
+                        state.history = [];
+                        localStorage.setItem('medcalc_history', JSON.stringify([]));
+                        renderHistoryList();
+                        showToast('Riwayat dihapus.');
+                    });
+                }
+            }
+
+            function openCalculatorModal(key) {
+                const calc = calculatorRegistry[key];
+                if (!calc) return;
+
+                DOM.modalContent.innerHTML = `
+                    <div class="modal-calc-header" style="text-align:left; margin-bottom:16px;">
+                        <h3 style="font-family:var(--font-heading); font-size:1.2rem;">${calc.title}</h3>
+                        <p style="font-size:0.8rem; color:var(--primary); margin-top:2px;"><code>${calc.formula}</code></p>
+                    </div>
+                    <div id="calc-form-container">${calc.render()}</div>
+                    <div id="calc-result-container"></div>
+                `;
+
+                DOM.modalOverlay.classList.remove('hidden');
+                initLucideIcons();
+
+                const form = document.getElementById('active-calc-form');
+                if (form) form.addEventListener('submit', (e) => { e.preventDefault(); calc.calculate(); });
+            }
+
+            function closeModal() { DOM.modalOverlay.classList.add('hidden'); }
+
+            /* CALCULATORS FORM & CALCULATIONS */
+            function renderDosisForm() {
+                return `<form id="active-calc-form">
+                    <div class="calc-form-group"><label class="calc-label">Dosis Diminta (Order)</label><input type="number" step="any" id="input-dosis-order" class="calc-input" placeholder="Contoh: 500" required></div>
+                    <div class="calc-form-group"><label class="calc-label">Dosis Sediaan</label><input type="number" step="any" id="input-dosis-sediaan" class="calc-input" placeholder="Contoh: 250" required></div>
+                    <div class="calc-form-group"><label class="calc-label">Volume Sediaan (mL/Tab)</label><input type="number" step="any" id="input-dosis-volume" class="calc-input" placeholder="Contoh: 5" required></div>
+                    <button type="submit" class="btn-primary-lg" style="width:100%;">Hitung Dosis</button>
+                </form>`;
+            }
+            function calculateDosis() {
+                const o = parseFloat(document.getElementById('input-dosis-order').value);
+                const s = parseFloat(document.getElementById('input-dosis-sediaan').value);
+                const v = parseFloat(document.getElementById('input-dosis-volume').value);
+                if (s <= 0 || o <= 0 || v <= 0) return showToast('Input tidak valid', 'danger');
+                const res = (o / s) * v;
+                renderResultCard('Dosis Obat', `${res.toFixed(2)} mL/Tab`, `(${o} / ${s}) × ${v} = ${res.toFixed(2)}`);
+            }
+
+            function renderInfusForm() {
+                return `<form id="active-calc-form">
+                    <div class="calc-form-group"><label class="calc-label">Volume Cairan (mL)</label><input type="number" id="input-infus-vol" class="calc-input" placeholder="500" required></div>
+                    <div class="calc-form-group"><label class="calc-label">Waktu Pemberian (Jam)</label><input type="number" id="input-infus-jam" class="calc-input" placeholder="8" required></div>
+                    <div class="calc-form-group"><label class="calc-label">Faktor Tetes</label><select id="input-infus-faktor" class="calc-input"><option value="20">20 gtt/mL (Makro)</option><option value="60">60 gtt/mL (Mikro)</option></select></div>
+                    <button type="submit" class="btn-primary-lg" style="width:100%;">Hitung TPM</button>
+                </form>`;
+            }
+            function calculateInfus() {
+                const vol = parseFloat(document.getElementById('input-infus-vol').value);
+                const jam = parseFloat(document.getElementById('input-infus-jam').value);
+                const f = parseFloat(document.getElementById('input-infus-faktor').value);
+                const tpm = (vol * f) / (jam * 60);
+                renderResultCard('Tetesan Infus', `${Math.round(tpm)} TPM`, `Laju: ${(vol/jam).toFixed(1)} mL/jam`);
+            }
+
+            /* NEW BALANCE CAIRAN: TANPA HITUNG TOTAL MANUAL */
+            function renderBalanceForm() {
+                return `<form id="active-calc-form">
+                    <div class="calc-form-group">
+                        <label class="calc-label">Periode Perhitungan</label>
+                        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+                            <input type="number" id="bal-jam" class="calc-input" placeholder="Jam">
+                            <input type="number" id="bal-menit" class="calc-input" placeholder="Menit">
+                            <input type="number" id="bal-detik" class="calc-input" placeholder="Detik">
+                        </div>
+                        <small style="display:block; margin-top:4px; color:var(--text-muted); font-size:0.75rem;">Kosongkan semua untuk default 24 jam. IWL akan menyesuaikan otomatis dengan periode ini.</small>
+                    </div>
+
+                    <div style="font-weight:700; color:var(--primary); margin-bottom:6px; margin-top:12px; font-size:0.85rem;">📥 CAIRAN MASUK (INTAKE)</div>
+                    <div class="calc-form-group"><label class="calc-label">Infus / Transfusi (mL)</label><input type="number" id="bal-infus" class="calc-input" placeholder="0"></div>
+                    <div class="calc-form-group"><label class="calc-label">Minum / Oral / NGT (mL)</label><input type="number" id="bal-minum" class="calc-input" placeholder="0"></div>
+                    <div class="calc-form-group"><label class="calc-label">Obat Oral (Cair/Sirup) (mL)</label><input type="number" id="bal-obat-oral" class="calc-input" placeholder="0"></div>
+                    <div class="calc-form-group"><label class="calc-label">Injeksi / Drip Obat (mL)</label><input type="number" id="bal-injeksi" class="calc-input" placeholder="0"></div>
+
+                    <div style="font-weight:700; color:var(--danger); margin-bottom:6px; margin-top:12px; font-size:0.85rem;">📤 CAIRAN KELUAR (OUTPUT)</div>
+                    <div class="calc-form-group"><label class="calc-label">Urine / Diuresis (mL)</label><input type="number" id="bal-urine" class="calc-input" placeholder="0"></div>
+                    <div class="calc-form-group"><label class="calc-label">Drain (mL)</label><input type="number" id="bal-drain" class="calc-input" placeholder="0"></div>
+                    <div class="calc-form-group"><label class="calc-label">NGT (mL)</label><input type="number" id="bal-ngt" class="calc-input" placeholder="0"></div>
+                    <div class="calc-form-group"><label class="calc-label">Muntah (mL)</label><input type="number" id="bal-muntah" class="calc-input" placeholder="0"></div>
+                    <div class="calc-form-group"><label class="calc-label">Feses / Diare (mL)</label><input type="number" id="bal-feses" class="calc-input" placeholder="0"></div>
+
+                    <div style="font-weight:700; color:var(--text-main); margin-bottom:6px; margin-top:12px; font-size:0.85rem;">⚖️ FAKTOR PASIEN (IWL) — Opsional</div>
+                    <div class="calc-form-group">
+                        <label class="calc-label">Berat Badan Pasien (kg)</label>
+                        <input type="number" id="bal-bb" class="calc-input" placeholder="Kosongkan jika tidak ingin hitung IWL">
+                        <small style="display:block; margin-top:4px; color:var(--text-muted); font-size:0.75rem;">Isi hanya jika ingin sistem menambahkan estimasi IWL (0.5 mL/kg/jam) ke perhitungan. Jika dikosongkan, balance dihitung murni dari Intake − Output saja.</small>
+                    </div>
+
+                    <button type="submit" class="btn-primary-lg" style="width:100%; margin-top:10px;">Hitung Balance Otomatis</button>
+                </form>`;
+            }
+
+            function calculateBalance() {
+                const jamRaw = document.getElementById('bal-jam').value;
+                const menitRaw = document.getElementById('bal-menit').value;
+                const detikRaw = document.getElementById('bal-detik').value;
+
+                const noPeriodEntered = jamRaw.trim() === '' && menitRaw.trim() === '' && detikRaw.trim() === '';
+                const jamVal = parseFloat(jamRaw) || 0;
+                const menitVal = parseFloat(menitRaw) || 0;
+                const detikVal = parseFloat(detikRaw) || 0;
+
+                let jam = noPeriodEntered ? 24 : (jamVal + (menitVal / 60) + (detikVal / 3600));
+                if (jam <= 0) jam = 24;
+
+                const jamLabel = noPeriodEntered
+                    ? '24 Jam'
+                    : [jamVal ? `${jamVal} jam` : null, menitVal ? `${menitVal} menit` : null, detikVal ? `${detikVal} detik` : null].filter(Boolean).join(' ') || '0 jam';
+
+                const infus = parseFloat(document.getElementById('bal-infus').value) || 0;
+                const minum = parseFloat(document.getElementById('bal-minum').value) || 0;
+                const obatOral = parseFloat(document.getElementById('bal-obat-oral').value) || 0;
+                const injeksi = parseFloat(document.getElementById('bal-injeksi').value) || 0;
+
+                const urine = parseFloat(document.getElementById('bal-urine').value) || 0;
+                const drain = parseFloat(document.getElementById('bal-drain').value) || 0;
+                const ngt = parseFloat(document.getElementById('bal-ngt').value) || 0;
+                const muntah = parseFloat(document.getElementById('bal-muntah').value) || 0;
+                const feses = parseFloat(document.getElementById('bal-feses').value) || 0;
+
+                const bbRaw = document.getElementById('bal-bb').value;
+                const bb = parseFloat(bbRaw);
+                const includeIWL = bbRaw.trim() !== '' && !isNaN(bb) && bb > 0;
+
+                const totalIntake = infus + minum + obatOral + injeksi;
+                const totalOutputKlinis = urine + drain + ngt + muntah + feses;
+                const iwl = includeIWL ? 0.5 * bb * jam : 0; // IWL standar dewasa 0.5 mL/kg/jam, diskalakan ke periode
+                const totalOutputSemua = totalOutputKlinis + iwl;
+                const balance = totalIntake - totalOutputSemua;
+
+                let statusClass = 'success';
+                let statusMsg = 'Balance Cairan Seimbang (Normovolemia)';
+
+                if (balance > 500) {
+                    statusClass = 'warning';
+                    statusMsg = 'Risiko Overload Cairan (Hypervolemia)';
+                } else if (balance < -500) {
+                    statusClass = 'danger';
+                    statusMsg = 'Risiko Defisit Cairan (Dehidrasi / Hypovolemia)';
+                }
+
+                const iwlLine = includeIWL
+                    ? `• <strong>Estimasi IWL (${jamLabel}):</strong> ${iwl.toFixed(0)} mL (0.5 × ${bb} kg × ${jam.toFixed(2)} jam)<br>
+                       • <strong>Total Keluar (Output + IWL):</strong> ${totalOutputSemua.toLocaleString('id-ID')} mL`
+                    : `• <strong>IWL:</strong> Tidak disertakan (BB tidak diisi)<br>
+                       • <strong>Total Keluar:</strong> ${totalOutputSemua.toLocaleString('id-ID')} mL (Output klinis saja)`;
+
+                const resContainer = document.getElementById('calc-result-container');
+                resContainer.innerHTML = `
+                    <div class="result-card ${statusClass}">
+                        <h4>Total Balance Cairan (${jamLabel}):</h4>
+                        <div class="result-value-big">${balance > 0 ? '+' : ''}${balance.toFixed(0)} mL</div>
+                        <p><strong>Status:</strong> ${statusMsg}${includeIWL ? '' : ' (tanpa IWL)'}</p>
+                        <hr style="margin:10px 0; border:0; border-top:1px solid var(--border-light);">
+                        <div style="font-size:0.8rem; line-height:1.6; color:var(--text-muted);">
+                            • <strong>Total Intake:</strong> ${totalIntake.toLocaleString('id-ID')} mL (Infus: ${infus}, Minum: ${minum}, Obat Oral: ${obatOral}, Injeksi: ${injeksi})<br>
+                            • <strong>Output Klinis:</strong> ${totalOutputKlinis.toLocaleString('id-ID')} mL (Urine: ${urine}, Drain: ${drain}, NGT: ${ngt}, Muntah: ${muntah}, Feses: ${feses})<br>
+                            ${iwlLine}
+                        </div>
+                        <button class="btn-primary-sm" onclick="MedCalc.saveResult('Balance Cairan', '${balance > 0 ? '+' : ''}${balance.toFixed(0)} mL')" style="margin-top:12px; width:100%;">Simpan ke Riwayat</button>
+                    </div>
+                `;
+            }
+
+            function renderParklandForm() {
+                return `<form id="active-calc-form">
+                    <div class="calc-form-group"><label class="calc-label">Berat Badan Pasien (kg)</label><input type="number" id="input-parkland-bb" class="calc-input" placeholder="60" required></div>
+                    <div class="calc-form-group"><label class="calc-label">Luas Luka Bakar (% TBSA)</label><input type="number" id="input-parkland-tbsa" class="calc-input" placeholder="30" required></div>
+                    <button type="submit" class="btn-primary-lg" style="width:100%;">Hitung Parkland</button>
+                </form>`;
+            }
+            function calculateParkland() {
+                const bb = parseFloat(document.getElementById('input-parkland-bb').value);
+                const tbsa = parseFloat(document.getElementById('input-parkland-tbsa').value);
+                const total = 4 * bb * tbsa;
+                renderResultCard('Parkland Luka Bakar', `${total.toLocaleString('id-ID')} mL RL`, `8 Jam I: ${(total/2).toLocaleString('id-ID')} mL (${(total/16).toFixed(1)} mL/jam) | 16 Jam II: ${(total/2).toLocaleString('id-ID')} mL`);
+            }
+
+            function renderAPGARForm() {
+                return `<form id="active-calc-form">
+                    <div class="calc-form-group"><label class="calc-label">Appearance (Warna Kulit)</label><select id="apgar-a" class="calc-input"><option value="2">2 - Kemerahan seluruh tubuh</option><option value="1">1 - Akrosianosis</option><option value="0">0 - Pucat/Biru</option></select></div>
+                    <div class="calc-form-group"><label class="calc-label">Pulse (Denyut Jantung)</label><select id="apgar-p" class="calc-input"><option value="2">2 - > 100 x/menit</option><option value="1">1 - < 100 x/menit</option><option value="0">0 - Tidak ada</option></select></div>
+                    <button type="submit" class="btn-primary-lg" style="width:100%;">Hitung APGAR</button>
+                </form>`;
+            }
+            function calculateAPGAR() {
+                const a = parseInt(document.getElementById('apgar-a').value);
+                const p = parseInt(document.getElementById('apgar-p').value);
+                const total = a + p;
+                renderResultCard('APGAR Score', `Skor: ${total}`, total >= 2 ? 'Kondisi Baik' : 'Waspada Asfiksia');
+            }
+
+            function renderReconstitusiForm() {
+                return `<form id="active-calc-form">
+                    <div class="calc-form-group"><label class="calc-label">Dosis Vial (mg)</label><input type="number" id="rec-c1" class="calc-input" placeholder="1000" required></div>
+                    <div class="calc-form-group"><label class="calc-label">Pelarut Ditambah (mL)</label><input type="number" id="rec-v1" class="calc-input" placeholder="10" required></div>
+                    <div class="calc-form-group"><label class="calc-label">Dosis Target (mg)</label><input type="number" id="rec-target" class="calc-input" placeholder="250" required></div>
+                    <button type="submit" class="btn-primary-lg" style="width:100%;">Hitung Rekonstitusi</button>
+                </form>`;
+            }
+            function calculateReconstitusi() {
+                const c1 = parseFloat(document.getElementById('rec-c1').value);
+                const v1 = parseFloat(document.getElementById('rec-v1').value);
+                const target = parseFloat(document.getElementById('rec-target').value);
+                const volTarik = (target / (c1 / v1));
+                renderResultCard('Pengenceran Obat', `${volTarik.toFixed(2)} mL`, `Konsentrasi: ${(c1/v1).toFixed(1)} mg/mL`);
+            }
+
+            function renderFluidReqForm() {
+                return `<form id="active-calc-form">
+                    <div class="calc-form-group"><label class="calc-label">Berat Badan (kg)</label><input type="number" id="freq-bb" class="calc-input" placeholder="60" required></div>
+                    <button type="submit" class="btn-primary-lg" style="width:100%;">Hitung Kebutuhan</button>
+                </form>`;
+            }
+            function calculateFluidReq() {
+                const bb = parseFloat(document.getElementById('freq-bb').value);
+                const fluid = bb * 35;
+                renderResultCard('Kebutuhan Cairan', `${fluid.toFixed(0)} mL / Hari`, `Estimasi Dewasa Rumatan`);
+            }
+
+            function renderBMIForm() {
+                return `<form id="active-calc-form">
+                    <div class="calc-form-group"><label class="calc-label">Berat Badan (kg)</label><input type="number" id="bmi-bb" class="calc-input" placeholder="65" required></div>
+                    <div class="calc-form-group"><label class="calc-label">Tinggi Badan (cm)</label><input type="number" id="bmi-tb" class="calc-input" placeholder="170" required></div>
+                    <button type="submit" class="btn-primary-lg" style="width:100%;">Hitung BMI</button>
+                </form>`;
+            }
+            function calculateBMI() {
+                const bb = parseFloat(document.getElementById('bmi-bb').value);
+                const tb = parseFloat(document.getElementById('bmi-tb').value) / 100;
+                const bmi = bb / (tb * tb);
+                renderResultCard('Indeks Massa Tubuh (BMI)', `${bmi.toFixed(1)} kg/m²`, bmi <= 22.9 ? 'Normal' : 'Kelebihan BB');
+            }
+
+            function renderGCSForm() {
+                return `<form id="active-calc-form">
+                    <div class="calc-form-group"><label class="calc-label">Respon Eye (1-4)</label><input type="number" id="gcs-e" min="1" max="4" class="calc-input" value="4" required></div>
+                    <div class="calc-form-group"><label class="calc-label">Respon Verbal (1-5)</label><input type="number" id="gcs-v" min="1" max="5" class="calc-input" value="5" required></div>
+                    <div class="calc-form-group"><label class="calc-label">Respon Motorik (1-6)</label><input type="number" id="gcs-m" min="1" max="6" class="calc-input" value="6" required></div>
+                    <button type="submit" class="btn-primary-lg" style="width:100%;">Hitung GCS</button>
+                </form>`;
+            }
+            function calculateGCS() {
+                const e = parseInt(document.getElementById('gcs-e').value);
+                const v = parseInt(document.getElementById('gcs-v').value);
+                const m = parseInt(document.getElementById('gcs-m').value);
+                const total = e + v + m;
+                renderResultCard('Skor GCS', `E${e} V${v} M${m} = Total ${total}`, total >= 14 ? 'Compos Mentis' : 'Penurunan Kesadaran');
+            }
+
+            function renderMAPForm() {
+                return `<form id="active-calc-form">
+                    <div class="calc-form-group"><label class="calc-label">Sistolik (mmHg)</label><input type="number" id="map-sys" class="calc-input" placeholder="120" required></div>
+                    <div class="calc-form-group"><label class="calc-label">Diastolik (mmHg)</label><input type="number" id="map-dia" class="calc-input" placeholder="80" required></div>
+                    <button type="submit" class="btn-primary-lg" style="width:100%;">Hitung MAP</button>
+                </form>`;
+            }
+            function calculateMAP() {
+                const sys = parseFloat(document.getElementById('map-sys').value);
+                const dia = parseFloat(document.getElementById('map-dia').value);
+                const map = (sys + 2 * dia) / 3;
+                renderResultCard('Mean Arterial Pressure', `${map.toFixed(1)} mmHg`, map >= 65 ? 'Perfusi Organ Adekuat' : 'Hipoperfusi Organ');
+            }
+
+            function renderPediatricForm() {
+                return `<form id="active-calc-form">
+                    <div class="calc-form-group"><label class="calc-label">Dosis Dewasa (mg)</label><input type="number" id="ped-ad" class="calc-input" placeholder="500" required></div>
+                    <div class="calc-form-group"><label class="calc-label">BB Anak (kg)</label><input type="number" id="ped-bb" class="calc-input" placeholder="15" required></div>
+                    <button type="submit" class="btn-primary-lg" style="width:100%;">Hitung Dosis Anak</button>
+                </form>`;
+            }
+            function calculatePediatric() {
+                const ad = parseFloat(document.getElementById('ped-ad').value);
+                const bb = parseFloat(document.getElementById('ped-bb').value);
+                const dose = (bb / 70) * ad;
+                renderResultCard('Dosis Anak (Clark)', `${dose.toFixed(1)} mg`, `Berdasarkan BB ${bb} kg`);
+            }
+
+            function renderConverterForm() {
+                return `<form id="active-calc-form">
+                    <div class="calc-form-group"><label class="calc-label">Jumlah Gram (g)</label><input type="number" id="conv-val" class="calc-input" placeholder="1.5" required></div>
+                    <button type="submit" class="btn-primary-lg" style="width:100%;">Konversi mg & mcg</button>
+                </form>`;
+            }
+            function calculateConverter() {
+                const val = parseFloat(document.getElementById('conv-val').value);
+                renderResultCard('Hasil Konversi', `${(val * 1000).toLocaleString('id-ID')} mg`, `Setara dengan ${(val * 1000000).toLocaleString('id-ID')} mcg`);
+            }
+
+            function renderResultCard(title, mainVal, subText) {
+                const resContainer = document.getElementById('calc-result-container');
+                resContainer.innerHTML = `
+                    <div class="result-card success">
+                        <h4>${title}:</h4>
+                        <div class="result-value-big">${mainVal}</div>
+                        <p style="font-size:0.85rem;">${subText}</p>
+                        <button class="btn-primary-sm" onclick="MedCalc.saveResult('${title}', '${mainVal}')" style="margin-top:12px; width:100%;">Simpan ke Riwayat</button>
+                    </div>
+                `;
+            }
+
+            function handleLiveSearch(e) {
+                const query = e.target.value.toLowerCase().trim();
+                if (!query) return DOM.searchResults.classList.add('hidden');
+
+                const matches = [];
+                Object.keys(calculatorRegistry).forEach(key => {
+                    if (calculatorRegistry[key].title.toLowerCase().includes(query) || key.includes(query)) {
+                        matches.push({ key, title: calculatorRegistry[key].title });
+                    }
+                });
+
+                if (matches.length > 0) {
+                    DOM.searchResults.innerHTML = matches.map(m => `
+                        <div class="search-result-item" onclick="MedCalc.openSearchMatch('${m.key}')">
+                            <span>${m.title}</span>
+                        </div>
+                    `).join('');
+                    DOM.searchResults.classList.remove('hidden');
+                } else {
+                    DOM.searchResults.classList.add('hidden');
+                }
+            }
+
+            function openSearchMatch(key) {
+                DOM.searchResults.classList.add('hidden');
+                DOM.searchInput.value = '';
+                openCalculatorModal(key);
+            }
+
+            function saveResult(title, summary) {
+                state.history.unshift({ id: Date.now(), title, summary, date: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}) });
+                localStorage.setItem('medcalc_history', JSON.stringify(state.history));
+                renderHistoryList();
+                showToast('Hasil berhasil disimpan!');
+                closeModal();
+            }
+
+            function renderHistoryList() {
+                if (!DOM.historyList) return;
+                if (state.history.length === 0) {
+                    DOM.historyList.innerHTML = `<p style="text-align:center; color:var(--text-muted); font-size:0.88rem;">Belum ada riwayat tersimpan.</p>`;
+                    return;
+                }
+                DOM.historyList.innerHTML = state.history.map(h => `
+                    <div style="padding:10px 12px; border-bottom:1px solid var(--border-light); text-align:left; display:flex; justify-content:space-between; align-items:center; font-size:0.85rem;">
+                        <span><strong>${h.title}</strong>: <span style="color:var(--primary);">${h.summary}</span></span>
+                        <small style="color:var(--text-muted);">${h.date}</small>
+                    </div>
+                `).join('');
+            }
+
+            function showToast(msg, type = 'info') {
+                const t = document.createElement('div');
+                t.className = `toast toast-${type} glass-card`;
+                t.innerText = msg;
+                if (DOM.toastContainer) DOM.toastContainer.appendChild(t);
+                setTimeout(() => t.remove(), 2500);
+            }
+
+            function showArticle(key) {
+                const art = articlesRegistry[key];
+                if (!art) return showToast('Artikel belum tersedia.');
+                DOM.modalContent.innerHTML = `
+                    <div class="article-modal-wrapper">
+                        <span class="learning-badge">${art.badge}</span>
+                        <h3 style="margin-top:6px; font-family:var(--font-heading); font-size:1.2rem;">${art.title}</h3>
+                        <hr style="margin:12px 0; border:0; border-top:1px solid var(--border-light);">
+                        ${art.content}
+                        <button class="btn-primary-sm" onclick="MedCalc.closeModal()" style="margin-top:16px; width:100%;">Tutup Artikel</button>
+                    </div>
+                `;
+                DOM.modalOverlay.classList.remove('hidden');
+            }
+
+            return { init, saveResult, openSearchMatch, showArticle, closeModal };
+        })();
+
+        // Robust init: jalankan app walau skrip ikon eksternal lambat/gagal dimuat (mis. jaringan RS yang membatasi akses CDN)
+        let __appInitialized = false;
+        function __safeInit() {
+            if (__appInitialized) return;
+            __appInitialized = true;
+            MedCalc.init();
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', __safeInit);
+        } else {
+            __safeInit();
+        }
+        window.addEventListener('load', __safeInit);
+        setTimeout(__safeInit, 1500); // fallback paksa, memastikan aplikasi tetap terbuka meski resource eksternal gagal
+
+        // Jika skrip ikon (Lucide) telat/gagal dimuat, coba render ulang ikon begitu tersedia (maks. 10 detik percobaan)
+        let __iconRetries = 0;
+        const __iconWatcher = setInterval(() => {
+            __iconRetries++;
+            if (window.lucide) {
+                lucide.createIcons();
+                clearInterval(__iconWatcher);
+            } else if (__iconRetries > 20) {
+                clearInterval(__iconWatcher); // menyerah setelah ~10 detik, aplikasi tetap berfungsi tanpa ikon
+            }
+        }, 500);
+    </script>
+</body>
+</html>
